@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-ink: #0d1318;
+  --color-sheet: #18222a;
+  --color-board: #2b353c;
+  --color-line: #3b4851;
+  --color-bone: #e8e4dc;
+  --color-ash: #98a4ab;
+  /* Бумага дела и чернила на ней. */
+  --color-paper: #d9cdb3;
+  --color-paper-dark: #c6b898;
+  --color-type: #1c1a17;
+  --color-faded: #5a5142;
+  /* Текстом красный читается только на бумаге, на тёмном фоне это всегда заливка. */
+  --color-blood: #a61e23;
+  --color-brass: #c5a36b;
+
+  --font-mono: 'JetBrains Mono Variable', 'Noto Sans Armenian Variable', ui-monospace, monospace;
+  --font-sans: 'Manrope Variable', 'Noto Sans Armenian Variable', system-ui, sans-serif;
+
+  --breakpoint-lg: 60rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Зерно плёнки: небольшой повторяющийся тайл, без фильтров на весь экран. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.035;
+    background: url('/grain.png');
+  }
+  h1, h2, h3 {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  button, label { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 4px;
+  }
+  /* Заголовок получает фокус программно, чтобы экранный диктор прочёл новый экран. */
+  h1:focus { outline: none; }
+  ::selection { background: var(--color-blood); color: var(--color-bone); }
+}
+
+/* Шторки: экран меняется склейкой через чёрное и открывается от центра. */
+.shutter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 50.5vh;
+  z-index: 50;
+  background: #000;
+  pointer-events: none;
+  animation: shutter 0.85s cubic-bezier(0.76, 0, 0.24, 1) 0.08s both;
+}
+.shutter-top { top: 0; transform-origin: top; }
+.shutter-bottom { bottom: 0; transform-origin: bottom; }
+@keyframes shutter {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+
+/* Плашка цензуры: одна на слово, поэтому переносится вместе со строкой. */
+.redacted {
+  display: inline-block;
+  height: 0.86em;
+  margin-right: 0.2em;
+  vertical-align: -0.1em;
+  background: var(--color-type);
+}
+
+.redacted:last-child { margin-right: 0; }
+
+/* Армянские буквы не моноширинные, а пробел приходит из JetBrains Mono и слишком широк. */
+:is(h1, h2, h3, .font-mono, .stamp):lang(hy) {
+  word-spacing: -0.3em;
+}
+
+/* Полоска бумаги с рваными краями. */
+.strip {
+  display: block;
+  width: fit-content;
+  background: linear-gradient(175deg, #e4dac3, var(--color-paper) 60%, var(--color-paper-dark));
+  color: var(--color-type);
+  clip-path: polygon(
+    0.6% 6%, 18% 0, 41% 4%, 67% 0, 99% 3%, 100% 31%, 99.2% 58%, 100% 95%,
+    78% 100%, 52% 96%, 27% 100%, 0 96%, 0.7% 64%, 0 37%
+  );
+}
+
+/* Лист дела: под ним видны края других страниц. */
+.sheet {
+  position: relative;
+  background: linear-gradient(170deg, #e2d8c0, var(--color-paper) 45%, #cfc1a3);
+  color: var(--color-type);
+  /* Две нижние страницы сделаны тенями: псевдоэлемент закрывал бы фон самого листа. */
+  box-shadow: 3px 4px 0 #b3a688, 6px 8px 0 #94876b, 0 14px 26px rgb(0 0 0 / 0.45);
+}
+.sheet :focus-visible, .sheet .has-focus-visible\:outline-2:has(:focus-visible) { outline-color: var(--color-type); }
+
+.stamp {
+  display: inline-block;
+  border: 3px double currentColor;
+  border-radius: 50%;
+  padding: 0.55em 1.1em;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-blood);
+  transform: rotate(-7deg);
+}
+
+.board {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.05), transparent 65%),
+    var(--color-board);
+  border: 10px solid #46535c;
+  box-shadow: inset 0 0 0 2px #1a2228, inset 0 6px 30px rgb(0 0 0 / 0.5), 0 0 0 1px #1a2228;
+}
+.pin {
+  position: absolute;
+  z-index: 30;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0575b, var(--color-blood) 55%, #5e0f12);
+  box-shadow: 2px 5px 4px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter { display: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
