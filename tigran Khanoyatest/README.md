@@ -37,9 +37,16 @@ npm run dev
 
 ## Деплой на Vercel
 
-Импортируйте репозиторий и укажите Root Directory: `tigran Khanoyatest`. Имя проекта задайте
-вручную, например `who-knows-tigran`: пробел и заглавная буква в имени папки не подходят.
-Остальное Vercel возьмёт из `vercel.json`.
+Сайт: https://who-knows-tigran.vercel.app
+
+Проект `who-knows-tigran` обновляется командой из этой папки:
+
+```powershell
+vercel deploy --prod
+```
+
+Чтобы сайт обновлялся сам после `git push`, привяжите GitHub в настройках аккаунта Vercel,
+затем в проекте подключите репозиторий и укажите Root Directory: `tigran Khanoyatest`.
 
 Адрес для картинки-превью берётся из окружения Vercel. На другом хостинге задайте
 переменную `SITE_URL` перед сборкой.
